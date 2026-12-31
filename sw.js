@@ -13,7 +13,15 @@ const CORE_FILES = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_FILES))
+      .then(async cache => {
+        for (const file of CORE_FILES) {
+          if (!await cache.match(file)) {
+            const response = await fetch(file);
+            if (!response.ok) throw new Error("Cache install failed: " + file);
+            await cache.put(file, response);
+          }
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
