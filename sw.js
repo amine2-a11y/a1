@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "amine-ps4-static-v2";
+const CACHE_NAME = "amine-ps4-static-v1";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -8,8 +8,7 @@ const CORE_FILES = [
   "./goldhen.bin",
   "./logo_raw.png",
   "./f.ttf",
-  "./amine-bg.jpg",
-  "./manifest.webmanifest"
+  "./amine-bg.jpg"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(
