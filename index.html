@@ -181,11 +181,6 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
     if(fill) fill.style.width="100%";
     if(pct) pct.textContent="100% • "+required.length+"/"+required.length+" FILES • READY";
     if(status){status.textContent="CACHE • READY • AUTO ACTIVATION";status.className="ready";}
-    /* Hide the cache progress UI only after every file is verified and the service worker is ready. */
-    var progressBox = document.getElementById("cache-progress");
-    var progressText = document.getElementById("cache-progress-text");
-    if (progressBox) progressBox.style.display = "none";
-    if (progressText) progressText.style.display = "none";
     return true;
   })();
   window.__AMINE_CACHE_READY.catch(function(error){
