@@ -1,8 +1,0 @@
-{
-  "name": "Amine PS4",
-  "short_name": "Amine PS4",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#080d18",
-  "theme_color": "#080d18"
-}
