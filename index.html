@@ -51,7 +51,7 @@ body.fail #msg{display:block!important}
 #wrap:has(#log .fail) ~ .spinner-box .spinner,
 #wrap:has(#hdr-st.bad) ~ .spinner-box .spinner,
 #wrap:has(#hdr-st.fail) ~ .spinner-box .spinner { -webkit-animation: none !important; animation: none !important; border-color: rgba(212, 175, 55, 0.25) !important; border-top-color: #d4af37 !important; border-right-color: #9b7415 !important; box-shadow: 0 0 24px rgba(212, 175, 55, 0.35) !important; }
-#cache-status{margin-top:7px;font-size:10px;letter-spacing:.08em;color:#94a3b8;text-align:center;min-height:14px}\nfooter,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;background:#11151b;display:inline-block;padding:7px 16px;border:1px solid #1e2732;border-radius:20px;-webkit-flex-shrink:0;flex-shrink:0}
+footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;background:#11151b;display:inline-block;padding:7px 16px;border:1px solid #1e2732;border-radius:20px;-webkit-flex-shrink:0;flex-shrink:0}
 #b,#btn-hen,#payload-select,#btn-log,#out{display:none!important}
 @-webkit-keyframes spin{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
 @keyframes spin{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
@@ -61,11 +61,31 @@ body.fail #msg{display:block!important}
 @keyframes fadeUp{0%{opacity:0;-webkit-transform:translateY(10px);transform:translateY(10px)}100%{opacity:1;-webkit-transform:translateY(0);transform:translateY(0)}}
 @-webkit-keyframes pulse{0%,100%{opacity:1;-webkit-transform:scale(1);transform:scale(1)}50%{opacity:.45;-webkit-transform:scale(.85);transform:scale(.85)}}
 @keyframes pulse{0%,100%{opacity:1;-webkit-transform:scale(1);transform:scale(1)}50%{opacity:.45;-webkit-transform:scale(.85);transform:scale(.85)}}
+
+body.booting > :not(#offlineBoot){visibility:hidden!important}
+#offlineBoot{display:none;position:fixed;z-index:99999;inset:0;background:#07101d;color:#eef6ff;font-family:Arial,sans-serif;align-items:center;justify-content:center;text-align:center;padding:24px}
+body.booting #offlineBoot{display:flex}
+#offlinePanel{width: min(92vw,520px);border:1px solid rgba(64,217,192,.35);border-radius:16px;padding:26px 22px;background:#101b2a;box-shadow:0 18px 55px rgba(0,0,0,.35)}
+#offlineTitle{font-size:23px;font-weight:800;letter-spacing:1px;margin-bottom:12px;color:#40d9c0}
+#offlineStatus{font-size:15px;line-height:1.5;margin:10px 0 16px;color:#d8e5f2}
+#offlineTrack{height:9px;background:#26384a;border-radius:20px;overflow:hidden}
+#offlineFill{height:100%;width:0;background:#40d9c0;transition:width .2s}
+#offlineCount{font-size:12px;color:#9fb2c5;margin-top:10px}
+#offlineError{display:none;color:#ffb4b4;font-size:13px;line-height:1.5;margin-top:14px}
 </style>
 
 
 </head>
-<body>
+<body class="booting">
+  <div id="offlineBoot" role="status" aria-live="polite">
+    <div id="offlinePanel">
+      <div id="offlineTitle">AMINE PS4</div>
+      <div id="offlineStatus">جاري تجهيز الكاش المحلي قبل فتح صفحة التهكير...</div>
+      <div id="offlineTrack"><div id="offlineFill"></div></div>
+      <div id="offlineCount">0 / 9 ملفات</div>
+      <div id="offlineError"></div>
+    </div>
+  </div>
   <div class="brand-logo">
     <img src="logo_raw.png" alt="">
   </div>
@@ -111,13 +131,10 @@ body.fail #msg{display:block!important}
     </div>
 
     <div id="msgs">Just wait a second Until GoldHEN Loaded</div>
-    <div id="cache-status" role="status">OFFLINE CACHE: checking local files…</div>
   </div>
 
   <footer id="foot">AMINE PS4 • ZOMBIE GOLD</footer>
    <div id="out"></div>
-
- <script src="main.js"></script>
 
 <script>
 (function () {
@@ -201,30 +218,43 @@ body.fail #msg{display:block!important}
 })();
 </script>
 
+
 <script>
 (function(){
-  var el=document.getElementById("cache-status");
-  function say(t){if(el)el.textContent=t;}
-  if(!("serviceWorker" in navigator)){
-    say("OFFLINE CACHE: service worker unavailable in this browser");
-    return;
+  var total=9, fill=document.getElementById('offlineFill'), status=document.getElementById('offlineStatus'), count=document.getElementById('offlineCount'), err=document.getElementById('offlineError');
+  function progress(n, label){ n=Math.max(0,Math.min(total,n)); if(fill) fill.style.width=(n/total*100)+'%'; if(count) count.textContent=n+' / '+total+' ملفات'; if(label && status) status.textContent=label; }
+  function fail(message){ if(status) status.textContent='تعذر تجهيز الكاش المحلي'; if(err){err.style.display='block';err.textContent=message+' — افتح الصفحة مرة واحدة بالإنترنت عبر HTTPS لإكمال التخزين.';} }
+  function launch(){
+    progress(total,'الكاش المحلي جاهز. جاري فتح صفحة التهكير...');
+    var script=document.createElement('script'); script.src='main.js';
+    script.onload=function(){document.body.className=document.body.className.replace(/\bbooting\b/g,'').trim();};
+    script.onerror=function(){fail('فشل تحميل main.js من الكاش');};
+    document.body.appendChild(script);
   }
-  window.addEventListener("load",function(){
-    navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(function(reg){
-      say("OFFLINE CACHE: local app files are being prepared…");
-      if(reg.installing){
-        reg.installing.addEventListener("statechange",function(){
-          if(this.state==="activated") say("OFFLINE READY: app files saved on this device");
-        });
-      }
-      navigator.serviceWorker.ready.then(function(){
-        say("OFFLINE READY: app files saved on this device");
-      });
-    }).catch(function(e){
-      say("OFFLINE CACHE ERROR: "+(e&&e.message?e.message:"registration failed"));
-    });
+  if(!('serviceWorker' in navigator) || !('caches' in window)){ fail('المتصفح لا يدعم التخزين المحلي المطلوب'); return; }
+  navigator.serviceWorker.addEventListener('message',function(event){
+    var d=event.data||{}; if(d.type==='AMINE_CACHE_PROGRESS') progress(d.done,d.stage==='download'?'تحميل وحفظ ملفات الكاش المحلي...':'تجهيز الكاش المحلي...');
   });
+  function verify(reg){
+    var controller=navigator.serviceWorker.controller;
+    if(!controller){
+      var once=function(){navigator.serviceWorker.removeEventListener('controllerchange',once); verify(reg);};
+      navigator.serviceWorker.addEventListener('controllerchange',once);
+      setTimeout(function(){if(!navigator.serviceWorker.controller) fail('لم يتم تفعيل عامل الكاش');},12000);
+      return;
+    }
+    var channel=new MessageChannel();
+    var timer=setTimeout(function(){fail('انتهت مهلة فحص الكاش');},12000);
+    channel.port1.onmessage=function(e){clearTimeout(timer); var r=e.data||{}; if(r.type==='AMINE_CACHE_RESULT' && r.ready){launch();} else {fail('الكاش غير مكتمل: '+(r.count||0)+' من '+total);}};
+    controller.postMessage({type:'AMINE_CHECK_CACHE'},[channel.port2]);
+  }
+  progress(0,'جاري تسجيل نظام الكاش المحلي...');
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+    progress(1,'جاري تحميل وحفظ ملفات المشروع محلياً...');
+    return navigator.serviceWorker.ready.then(function(){verify(reg);});
+  }).catch(function(e){fail('خطأ في التسجيل: '+(e&&e.message?e.message:'غير معروف'));});
 })();
 </script>
+
 </body>
 </html>
