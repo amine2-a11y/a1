@@ -135,7 +135,56 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
   <footer id="foot">AMINE PS4 • OFFLINE EDITION</footer>
    <div id="out"></div>
 
- <script src="main.js"></script>
+ 
+<script>
+(function () {
+  var status = document.getElementById("cache-status");
+  function show(message, state) {
+    if (!status) return;
+    status.textContent = message;
+    status.className = state || "";
+  }
+  var required = [
+    "./index.html", "./main.js", "./rpc_worker.js",
+    "./goldhen.bin", "./logo_raw.png", "./f.ttf", "./amine-bg.jpg"
+  ];
+  window.__AMINE_CACHE_READY = (async function () {
+    if (!("serviceWorker" in navigator)) {
+      show("CACHE • SERVICE WORKER NOT SUPPORTED", "offline");
+      throw new Error("Service Worker not supported");
+    }
+    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      show("CACHE • HTTPS OR LOCALHOST REQUIRED", "offline");
+      throw new Error("Secure origin required for offline cache");
+    }
+    show("CACHE • DOWNLOADING LOCAL FILES", "");
+    await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    var cache = await caches.open("amine-ps4-static-v1");
+    // Confirm that every required asset is present before allowing auto-start.
+    var missing = [];
+    for (var i = 0; i < required.length; i++) {
+      if (!(await cache.match(required[i]))) missing.push(required[i]);
+    }
+    if (missing.length) {
+      show("CACHE • INCOMPLETE • " + missing.length + " FILE(S) MISSING", "offline");
+      throw new Error("Local cache incomplete: " + missing.join(", "));
+    }
+    show("CACHE • READY • " + required.length + " CORE FILES • AUTO START", "ready");
+    window.dispatchEvent(new Event("amine-cache-ready"));
+    return true;
+  })();
+  window.__AMINE_CACHE_READY.catch(function (error) {
+    console.error("AMINE CACHE:", error);
+    show("CACHE • FAILED • AUTO START STOPPED", "offline");
+  });
+  window.addEventListener("offline", function () {
+    show("CACHE • OFFLINE • LOCAL FILES", "offline");
+  });
+})();
+</script>
+
+<script src="main.js"></script>
 
 <script>
 (function () {
@@ -220,26 +269,5 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
 </script>
 
 
-<script>
-(function(){
-  var el=document.getElementById("cache-status");
-  function show(t,c){if(el){el.textContent=t;el.className=c||"";}}
-  if(!("serviceWorker" in navigator)){show("CACHE • SERVICE WORKER NOT SUPPORTED","offline");return;}
-  if(location.protocol!=="https:" && location.hostname!=="localhost" && location.hostname!=="127.0.0.1"){
-    show("CACHE • OPEN THROUGH HTTPS OR LOCALHOST","offline");return;
-  }
-  navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(function(reg){
-    return navigator.serviceWorker.ready;
-  }).then(function(){
-    return caches.open("amine-ps4-static-v1").then(function(c){
-      return c.keys().then(function(keys){
-        show("CACHE • READY • "+keys.length+" LOCAL FILES","ready");
-      });
-    });
-  }).catch(function(e){show("CACHE • ERROR • "+(e&&e.message?e.message:"REGISTER FAILED"),"offline");});
-  window.addEventListener("online",function(){if(el)el.className="ready";});
-  window.addEventListener("offline",function(){show("CACHE • OFFLINE MODE","offline");});
-})();
-</script>
 \n</body>
 </html>
