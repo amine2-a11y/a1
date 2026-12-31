@@ -1,50 +1,8 @@
-"use strict";
-const CACHE_NAME = "amine-ps4-offline-v1";
-const APP_FILES = [
-  "./",
-  "./index.html",
-  "./main.js",
-  "./rpc_worker.js",
-  "./goldhen.bin",
-  "./f.ttf",
-  "./amine-bg.jpg",
-  "./logo_raw.png",
-  "./manifest.webmanifest"
-];
-self.addEventListener("install", event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    for (const file of APP_FILES) {
-      const response = await fetch(file, {cache:"reload"});
-      if (!response.ok) throw new Error("Cache failed: " + file + " (" + response.status + ")");
-      await cache.put(file, response);
-    }
-    await self.skipWaiting();
-  })());
-});
-self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith("amine-ps4-offline-") && k !== CACHE_NAME).map(k => caches.delete(k)));
-    await self.clients.claim();
-  })());
-});
-self.addEventListener("fetch", event => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(req, {ignoreSearch:true});
-    if (cached) return cached;
-    try {
-      const fresh = await fetch(req);
-      if (fresh.ok) await cache.put(req, fresh.clone());
-      return fresh;
-    } catch (err) {
-      if (req.mode === "navigate") return (await cache.match("./index.html")) || Response.error();
-      return Response.error();
-    }
-  })());
-});
+'use strict';
+var CACHE_NAME='amine-ps4-offline-v3';
+var ASSETS=['./','./index.html','./main.js','./rpc_worker.js','./goldhen.bin','./f.ttf','./amine-bg.jpg','./logo_raw.png','./manifest.webmanifest','./netlify-hud.js'];
+function report(done,url){return self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(function(list){list.forEach(function(c){c.postMessage({type:'AMINE_CACHE_PROGRESS',done:done,total:ASSETS.length,detail:url});});});}
+self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(cache){var done=0;return ASSETS.reduce(function(p,url){return p.then(function(){return fetch(new Request(url,{cache:'reload'})).then(function(r){if(!r||!r.ok)throw new Error('Cache failed: '+url);return cache.put(url,r.clone());}).then(function(){done++;return report(done,url);});});},Promise.resolve());}).then(function(){return self.skipWaiting();}));});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){if(k.indexOf('amine-ps4-offline-')===0&&k!==CACHE_NAME)return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
+self.addEventListener('message',function(e){if(!e.data||e.data.type!=='AMINE_CHECK_CACHE')return;e.waitUntil(caches.open(CACHE_NAME).then(function(c){return Promise.all(ASSETS.map(function(u){return c.match(u);}));}).then(function(m){if(e.ports&&e.ports[0])e.ports[0].postMessage({ready:m.every(Boolean),count:m.filter(Boolean).length,total:ASSETS.length});}));});
+self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(caches.open(CACHE_NAME).then(function(c){return c.match(e.request,{ignoreSearch:true}).then(function(hit){return hit||fetch(e.request);});}));});
