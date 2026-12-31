@@ -51,7 +51,7 @@ body.fail #msg{display:block!important}
 #wrap:has(#log .fail) ~ .spinner-box .spinner,
 #wrap:has(#hdr-st.bad) ~ .spinner-box .spinner,
 #wrap:has(#hdr-st.fail) ~ .spinner-box .spinner { -webkit-animation: none !important; animation: none !important; border-color: rgba(212, 175, 55, 0.25) !important; border-top-color: #d4af37 !important; border-right-color: #9b7415 !important; box-shadow: 0 0 24px rgba(212, 175, 55, 0.35) !important; }
-footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;background:#11151b;display:inline-block;padding:7px 16px;border:1px solid #1e2732;border-radius:20px;-webkit-flex-shrink:0;flex-shrink:0}
+#cache-status{margin-top:7px;font-size:10px;letter-spacing:.08em;color:#94a3b8;text-align:center;min-height:14px}\nfooter,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;background:#11151b;display:inline-block;padding:7px 16px;border:1px solid #1e2732;border-radius:20px;-webkit-flex-shrink:0;flex-shrink:0}
 #b,#btn-hen,#payload-select,#btn-log,#out{display:none!important}
 @-webkit-keyframes spin{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
 @keyframes spin{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
@@ -111,6 +111,7 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
     </div>
 
     <div id="msgs">Just wait a second Until GoldHEN Loaded</div>
+    <div id="cache-status" role="status">OFFLINE CACHE: checking local files…</div>
   </div>
 
   <footer id="foot">AMINE PS4 • ZOMBIE GOLD</footer>
@@ -200,5 +201,30 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
 })();
 </script>
 
+<script>
+(function(){
+  var el=document.getElementById("cache-status");
+  function say(t){if(el)el.textContent=t;}
+  if(!("serviceWorker" in navigator)){
+    say("OFFLINE CACHE: service worker unavailable in this browser");
+    return;
+  }
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(function(reg){
+      say("OFFLINE CACHE: local app files are being prepared…");
+      if(reg.installing){
+        reg.installing.addEventListener("statechange",function(){
+          if(this.state==="activated") say("OFFLINE READY: app files saved on this device");
+        });
+      }
+      navigator.serviceWorker.ready.then(function(){
+        say("OFFLINE READY: app files saved on this device");
+      });
+    }).catch(function(e){
+      say("OFFLINE CACHE ERROR: "+(e&&e.message?e.message:"registration failed"));
+    });
+  });
+})();
+</script>
 </body>
 </html>
