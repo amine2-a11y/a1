@@ -1777,13 +1777,4 @@ function run(){
   }catch(e){ plog("X1408S-ERR", String(e)); }
 }
 
-if (window.__AMINE_CACHE_READY && typeof window.__AMINE_CACHE_READY.then === "function") {
-  window.__AMINE_CACHE_READY.then(function () {
-    plog("X1408S-CACHE-READY", "local cache verified; automatic activation starting");
-    setTimeout(run, 1000);
-  }).catch(function (err) {
-    plog("X1408S-CACHE-ERROR", String(err && err.message ? err.message : err));
-  });
-} else {
-  plog("X1408S-CACHE-ERROR", "cache bootstrap missing; automatic activation stopped");
-}
+setTimeout(run,1000);
