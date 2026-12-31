@@ -1,0 +1,16 @@
+CACHE MANIFEST
+# AMINE PS4 offline cache v3
+CACHE:
+./
+./index.html
+./main.js
+./rpc_worker.js
+./goldhen.bin
+./f.ttf
+./amine-bg.jpg
+./logo_raw.png
+./manifest.webmanifest
+./netlify-hud.js
+
+NETWORK:
+*
