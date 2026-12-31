@@ -1,0 +1,16 @@
+CACHE MANIFEST
+# AMINE PS4 offline cache v2 - 2026-12-31
+
+CACHE:
+./
+./index.html
+./main.js
+./rpc_worker.js
+./goldhen.bin
+./logo_raw.png
+./f.ttf
+./amine-bg.jpg
+./manifest.webmanifest
+
+NETWORK:
+*

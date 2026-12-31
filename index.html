@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" manifest="./amine.appcache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="theme-color" content="#0b1728">\n<link rel="manifest" href="manifest.webmanifest">
@@ -146,49 +146,130 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
  
 <script>
 (function () {
+  "use strict";
   var status = document.getElementById("cache-status");
   var fill = document.getElementById("cache-progress-fill");
   var pct = document.getElementById("cache-progress-text");
-  function update(done,total,name) {
-    var value = total ? Math.min(100,Math.round(done/total*100)) : 0;
-    if(fill) fill.style.width = value + "%";
-    if(pct) pct.textContent = value + "% • " + done + "/" + total + " FILES";
-    if(status) status.textContent = "CACHE • " + (name || "DOWNLOADING LOCAL FILES");
+  var required = ["./index.html", "./main.js", "./rpc_worker.js", "./goldhen.bin", "./logo_raw.png", "./f.ttf", "./amine-bg.jpg", "./manifest.webmanifest"];
+
+  function paint(done, total, label, mode) {
+    var value = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+    if (fill) fill.style.width = value + "%";
+    if (pct) pct.textContent = value + "% • " + done + "/" + total + " FILES";
+    if (status) {
+      status.textContent = "CACHE • " + label;
+      status.className = mode || "";
+    }
   }
   function fail(message) {
-    if(status){status.textContent="CACHE • FAILED • "+message;status.className="offline";}
+    paint(0, required.length, "FAILED • " + message, "offline");
   }
-  var required = ["./index.html","./main.js","./rpc_worker.js","./goldhen.bin","./logo_raw.png","./f.ttf","./amine-bg.jpg","./manifest.webmanifest"];
-  window.__AMINE_CACHE_READY = (async function () {
-    if (!("serviceWorker" in navigator) || !("caches" in window)) throw new Error("Offline cache is not supported");
-    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") throw new Error("Open with HTTPS or localhost");
-    var cache = await caches.open("amine-ps4-static-v1");
-    var done = 0;
-    for (var i=0;i<required.length;i++) {
-      var key = required[i];
-      var existing = await cache.match(key);
-      if (!existing) {
-        var response = await fetch(key,{cache:"reload"});
-        if (!response.ok) throw new Error("Cannot download " + key + " (" + response.status + ")");
-        await cache.put(key,response.clone());
+  function xhrCheck() {
+    return new Promise(function (resolve, reject) {
+      var done = 0;
+      function next() {
+        if (done >= required.length) {
+          paint(done, required.length, "FILES AVAILABLE • BROWSER CACHE NOT GUARANTEED", "offline");
+          resolve(true);
+          return;
+        }
+        var path = required[done];
+        var req = new XMLHttpRequest();
+        req.open("GET", path, true);
+        req.onreadystatechange = function () {
+          if (req.readyState !== 4) return;
+          if ((req.status >= 200 && req.status < 300) || req.status === 0 && req.responseText) {
+            done++;
+            paint(done, required.length, "CHECKING " + path.split("/").pop());
+            next();
+          } else {
+            reject(new Error("Cannot verify " + path + " (" + req.status + ")"));
+          }
+        };
+        req.onerror = function () { reject(new Error("Cannot read " + path)); };
+        try { req.send(null); } catch (e) { reject(e); }
       }
-      done++;
-      update(done,required.length, "SAVING " + key.split("/").pop());
+      next();
+    });
+  }
+  function appCacheReady() {
+    return new Promise(function (resolve, reject) {
+      var app = window.applicationCache;
+      if (!app) { reject(new Error("Legacy offline cache unavailable")); return; }
+      var settled = false;
+      var timer = setTimeout(function () {
+        finishError(new Error("Offline cache download timed out"));
+      }, 60000);
+      function finish(ok, error) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (ok) {
+          paint(required.length, required.length, "LOCAL OFFLINE CACHE READY", "ready");
+          resolve(true);
+        } else reject(error || new Error("Offline cache failed"));
+      }
+      function finishError(error) { finish(false, error); }
+      function progress(event) {
+        var total = event && event.total ? event.total : required.length;
+        var loaded = event && typeof event.loaded === "number" ? event.loaded : 0;
+        paint(Math.min(loaded, total), total, "DOWNLOADING LOCAL CACHE");
+      }
+      app.addEventListener("checking", function () { paint(0, required.length, "CHECKING OFFLINE CACHE"); }, false);
+      app.addEventListener("downloading", function () { paint(0, required.length, "DOWNLOADING OFFLINE FILES"); }, false);
+      app.addEventListener("progress", progress, false);
+      app.addEventListener("cached", function () { finish(true); }, false);
+      app.addEventListener("noupdate", function () { finish(app.status === app.IDLE || app.status === app.UPDATEREADY); }, false);
+      app.addEventListener("updateready", function () {
+        try { if (app.swapCache) app.swapCache(); } catch (e) {}
+        finish(true);
+      }, false);
+      app.addEventListener("obsolete", function () { finishError(new Error("Offline cache manifest is obsolete")); }, false);
+      app.addEventListener("error", function () { finishError(new Error("Browser rejected offline cache manifest")); }, false);
+
+      if (app.status === app.IDLE || app.status === app.UPDATEREADY) {
+        finish(true);
+      } else {
+        paint(0, required.length, "STARTING LEGACY OFFLINE CACHE");
+        try { app.update(); } catch (e) { finishError(e); }
+      }
+    });
+  }
+
+  window.__AMINE_CACHE_READY = (async function () {
+    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      throw new Error("Open this page over HTTPS or localhost");
     }
-    update(required.length,required.length,"FILES SAVED • STARTING OFFLINE ENGINE");
-    await navigator.serviceWorker.register("./sw.js",{scope:"./"});
-    await navigator.serviceWorker.ready;
-    if(fill) fill.style.width="100%";
-    if(pct) pct.textContent="100% • "+required.length+"/"+required.length+" FILES • READY";
-    if(status){status.textContent="CACHE • READY • AUTO ACTIVATION";status.className="ready";}
-    return true;
+    if ("serviceWorker" in navigator && "caches" in window) {
+      var cache = await caches.open("amine-ps4-static-v2");
+      for (var i = 0; i < required.length; i++) {
+        var key = required[i];
+        var existing = await cache.match(key);
+        if (!existing) {
+          var response = await fetch(key, { cache: "reload" });
+          if (!response || !response.ok) throw new Error("Cannot download " + key);
+          await cache.put(key, response.clone());
+        }
+        paint(i + 1, required.length, "SAVING " + key.split("/").pop());
+      }
+      await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+      await navigator.serviceWorker.ready;
+      paint(required.length, required.length, "LOCAL OFFLINE CACHE READY", "ready");
+      return true;
+    }
+    if (window.applicationCache) return await appCacheReady();
+    return await xhrCheck();
   })();
-  window.__AMINE_CACHE_READY.catch(function(error){
-    console.error("AMINE CACHE:",error);
+
+  window.__AMINE_CACHE_READY.catch(function (error) {
+    console.error("AMINE CACHE:", error);
     fail(error && error.message ? error.message : "UNKNOWN ERROR");
   });
-  window.addEventListener("offline",function(){
-    if(status){status.textContent="CACHE • OFFLINE • LOCAL FILES";status.className="offline";}
+  window.addEventListener("offline", function () {
+    if (status) {
+      status.textContent = "CACHE • NETWORK OFFLINE • CHECKING LOCAL FILES";
+      status.className = "offline";
+    }
   });
 })();
 </script>
