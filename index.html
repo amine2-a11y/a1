@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" manifest="cache.appcache">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="theme-color" content="#0b1728">\n<link rel="manifest" href="manifest.webmanifest">
-<title>AMINE PS4 — Offline Edition</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMINE PS4 — Zombie Gold</title>
 
 <style>
 *,*::before,*::after{-webkit-box-sizing:border-box;box-sizing:border-box;margin:0;padding:0}
-html,body{height:100vh;width:100vw;overflow:hidden;background:#070b13 url("amine-bg.jpg") center center/cover no-repeat fixed;position:relative;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:12px 0;-webkit-font-smoothing:antialiased}
+html,body{height:100vh;width:100vw;overflow:hidden;background:#06080d;background:-webkit-radial-gradient(50% 25%,circle,#101829 0%,#06080d 75%,#020305 100%);background:radial-gradient(circle at 50% 25%,#101829 0%,#06080d 75%,#020305 100%);color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:12px 0;-webkit-font-smoothing:antialiased}
 .brand-logo{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;-webkit-flex-shrink:0;flex-shrink:0;margin-bottom:8px}
 .brand-logo img{width:150px;height:44px;object-fit:contain}
 #Header{text-align:center;margin-bottom:12px;padding:0 16px;-webkit-flex-shrink:0;flex-shrink:0}
@@ -61,30 +61,6 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
 @keyframes fadeUp{0%{opacity:0;-webkit-transform:translateY(10px);transform:translateY(10px)}100%{opacity:1;-webkit-transform:translateY(0);transform:translateY(0)}}
 @-webkit-keyframes pulse{0%,100%{opacity:1;-webkit-transform:scale(1);transform:scale(1)}50%{opacity:.45;-webkit-transform:scale(.85);transform:scale(.85)}}
 @keyframes pulse{0%,100%{opacity:1;-webkit-transform:scale(1);transform:scale(1)}50%{opacity:.45;-webkit-transform:scale(.85);transform:scale(.85)}}
-
-/* AMINE PS4 offline cinematic theme */
-body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,10,20,.42),rgba(4,8,16,.78)),radial-gradient(ellipse at 50% 65%,rgba(10,20,35,.12),rgba(3,7,14,.68));z-index:0;pointer-events:none}
-body>*{position:relative;z-index:1}
-#Header h1{letter-spacing:.16em;text-shadow:0 4px 28px rgba(0,0,0,.85),0 0 18px rgba(78,174,255,.35)}
-#card{height:330px;padding:18px 20px;border:1px solid rgba(180,215,255,.22)!important;border-radius:22px;background:rgba(8,15,27,.72)!important;box-shadow:0 18px 55px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#brand{color:#c4d4e8;border-bottom-color:rgba(180,215,255,.16)}
-.brand-dot{background:#45b9ff;box-shadow:0 0 14px #45b9ff}
-#hdr-fw{color:#7dcaff}
-#hdr-st{color:#a9d9ff}
-#bar{background:rgba(190,220,255,.14)}
-#bar i{background:#36b7ff!important;box-shadow:0 0 12px rgba(54,183,255,.7)!important}
-.spinner{border-color:rgba(90,180,255,.18)!important;border-top-color:#5bc4ff!important;border-right-color:#1689d5!important;box-shadow:0 0 24px rgba(48,165,255,.4)!important}
-#msgs{font-size:15px;letter-spacing:.03em;text-shadow:0 2px 12px #000}
-footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);color:#b7dcf5}
-#cache-status{font-size:11px;font-weight:700;letter-spacing:.08em;color:#d3eaff;margin:0 0 8px;padding:6px 12px;border:1px solid rgba(160,210,255,.28);border-radius:20px;background:rgba(4,12,22,.62)}
-#cache-status.ready{color:#7df0ba;border-color:rgba(80,220,160,.38)}
-#cache-status.offline{color:#ffd28a;border-color:rgba(255,190,90,.4)}
-@media(max-width:520px){#Header h1{font-size:29px}#card{width:94%;padding:15px 14px;height:310px}.brand-logo img{width:125px;height:38px}}
- 
-#cache-progress{width:min(440px,88vw);height:9px;margin:0 auto 5px;border-radius:20px;overflow:hidden;background:rgba(190,220,255,.16);border:1px solid rgba(180,215,255,.22);box-shadow:0 3px 12px rgba(0,0,0,.35)}
-#cache-progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#1689d5,#68d5ff);box-shadow:0 0 14px rgba(60,180,255,.7);transition:width .18s ease}
-#cache-progress-text{text-align:center;font:700 11px/1.5 Arial,sans-serif;letter-spacing:.08em;color:#d5edff;margin:0 auto 12px;text-shadow:0 2px 8px #000}
-#cache-status{display:table;margin:0 auto 8px}
 </style>
 
 
@@ -94,9 +70,6 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
     <img src="logo_raw.png" alt="">
   </div>
 
-  <div id="cache-status" role="status">CACHE • CHECKING LOCAL FILES</div>
-  <div id="cache-progress" aria-label="Offline cache download progress"><div id="cache-progress-fill"></div></div>
-  <div id="cache-progress-text">0%</div>
   <div id="Header">
     <h1>AMINE PS4</h1>
   </div>
@@ -105,7 +78,7 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
     <div id="brand">
       <div class="brand-left">
         <span class="brand-dot"></span>
-        <span>AMINE PS4 • OFFLINE LOCAL</span>
+        <span>ZOMBIE GOLD • OFFLINE LOCAL UI</span>
       </div>
       <span id="hdr-fw">14.05</span>
     </div>
@@ -140,65 +113,10 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
     <div id="msgs">Just wait a second Until GoldHEN Loaded</div>
   </div>
 
-  <footer id="foot">AMINE PS4 • OFFLINE EDITION</footer>
+  <footer id="foot">AMINE PS4 • ZOMBIE GOLD</footer>
    <div id="out"></div>
 
- 
-<script>
-(function () {
-  var status = document.getElementById("cache-status");
-  var fill = document.getElementById("cache-progress-fill");
-  var pct = document.getElementById("cache-progress-text");
-  function update(done,total,name) {
-    var value = total ? Math.min(100,Math.round(done/total*100)) : 0;
-    if(fill) fill.style.width = value + "%";
-    if(pct) pct.textContent = value + "% • " + done + "/" + total + " FILES";
-    if(status) status.textContent = "CACHE • " + (name || "DOWNLOADING LOCAL FILES");
-  }
-  function fail(message) {
-    if(status){status.textContent="CACHE • FAILED • "+message;status.className="offline";}
-  }
-  var required = ["./index.html","./main.js","./rpc_worker.js","./goldhen.bin","./logo_raw.png","./f.ttf","./amine-bg.jpg","./manifest.webmanifest"];
-  window.__AMINE_CACHE_READY = (async function () {
-    if (!("serviceWorker" in navigator) || !("caches" in window)) throw new Error("Offline cache is not supported");
-    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") throw new Error("Open with HTTPS or localhost");
-    var cache = await caches.open("amine-ps4-static-v1");
-    var done = 0;
-    for (var i=0;i<required.length;i++) {
-      var key = required[i];
-      var existing = await cache.match(key);
-      if (!existing) {
-        var response = await fetch(key,{cache:"reload"});
-        if (!response.ok) throw new Error("Cannot download " + key + " (" + response.status + ")");
-        await cache.put(key,response.clone());
-      }
-      done++;
-      update(done,required.length, "SAVING " + key.split("/").pop());
-    }
-    update(required.length,required.length,"FILES SAVED • STARTING OFFLINE ENGINE");
-    await navigator.serviceWorker.register("./sw.js",{scope:"./"});
-    await navigator.serviceWorker.ready;
-    if(fill) fill.style.width="100%";
-    if(pct) pct.textContent="100% • "+required.length+"/"+required.length+" FILES • READY";
-    if(status){status.textContent="CACHE • READY • AUTO ACTIVATION";status.className="ready";}
-    /* Hide the cache progress UI only after every file is verified and the service worker is ready. */
-    var progressBox = document.getElementById("cache-progress");
-    var progressText = document.getElementById("cache-progress-text");
-    if (progressBox) progressBox.style.display = "none";
-    if (progressText) progressText.style.display = "none";
-    return true;
-  })();
-  window.__AMINE_CACHE_READY.catch(function(error){
-    console.error("AMINE CACHE:",error);
-    fail(error && error.message ? error.message : "UNKNOWN ERROR");
-  });
-  window.addEventListener("offline",function(){
-    if(status){status.textContent="CACHE • OFFLINE • LOCAL FILES";status.className="offline";}
-  });
-})();
-</script>
 
-<script src="main.js"></script>
 
 <script>
 (function () {
@@ -283,5 +201,46 @@ footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);col
 </script>
 
 
-\n</body>
+<style>
+#offlineGate{position:fixed;z-index:99999;inset:0;background:rgba(2,6,18,.97);display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif;color:#fff;text-align:center}
+#offlinePanel{width:min(92vw,460px);padding:24px 18px;border:1px solid #20d6b2;border-radius:14px;background:#092333;box-shadow:0 0 24px rgba(0,220,190,.12)}
+#offlinePanel h2{font-size:22px;margin-bottom:12px;color:#fff}#offlineBar{height:9px;background:#183d4a;border-radius:20px;overflow:hidden;margin:16px 0 10px}#offlineFill{height:100%;width:0;background:#19d5b5;transition:width .2s}#offlineCount{font-size:13px;color:#c8f8ee}#offlineStatus{font-size:14px;line-height:1.6;margin-top:12px}#offlineError{display:none;color:#ffd1d1;font-size:12px;line-height:1.6;margin-top:10px;word-break:break-word}
+</style>
+<div id="offlineGate"><div id="offlinePanel"><h2>AMINE PS4</h2><div>تحميل الكاش المحلي قبل صفحة التهكير</div><div id="offlineBar"><div id="offlineFill"></div></div><div id="offlineCount">0 / 9 ملفات</div><div id="offlineStatus">جاري فحص التخزين المحلي...</div><div id="offlineError"></div></div></div>
+<script>
+(function(){
+'use strict';
+var total=9, gate=document.getElementById('offlineGate'), fill=document.getElementById('offlineFill'), count=document.getElementById('offlineCount'), status=document.getElementById('offlineStatus'), error=document.getElementById('offlineError'), launched=false;
+function progress(n,msg){n=Math.max(0,Math.min(total,n));fill.style.width=(n/total*100)+'%';count.textContent=n+' / '+total+' ملفات';if(msg)status.textContent=msg;}
+function fail(msg){status.textContent='تعذر إكمال الكاش المحلي';error.style.display='block';error.textContent=msg;}
+function launch(){if(launched)return;launched=true;progress(total,'اكتمل الكاش المحلي. فتح صفحة التهكير...');var s=document.createElement('script');s.src='./main.js';s.onload=function(){gate.style.display='none';};s.onerror=function(){fail('ملف main.js غير موجود في التخزين المحلي.');};document.body.appendChild(s);}
+function appCacheFallback(reason){
+  var ac=window.applicationCache;
+  if(!ac){fail(reason+' — متصفح PS4 لا يوفر Service Worker ولا AppCache؛ لا يمكن ضمان التشغيل دون إنترنت بهذا المتصفح.');return;}
+  status.textContent='استخدام نظام الكاش المتوافق مع متصفح PS4...';
+  function update(){var n=0;try{n=ac.total?Math.min(total,Math.round((ac.progress/ac.total)*total)):0;}catch(e){}progress(n,'تحميل وحفظ ملفات الكاش على الجهاز...');}
+  ac.addEventListener('checking',function(){progress(0,'فحص الكاش المحلي...');});
+  ac.addEventListener('downloading',function(){progress(0,'تحميل ملفات الكاش المحلي...');});
+  ac.addEventListener('progress',update);
+  ac.addEventListener('cached',launch);
+  ac.addEventListener('noupdate',launch);
+  ac.addEventListener('updateready',function(){try{ac.swapCache();}catch(e){}launch();});
+  ac.addEventListener('error',function(){fail('فشل تنزيل AppCache. تحقق من أن GitHub Pages يرسل cache.appcache بنوع text/cache-manifest وأن كل الملفات موجودة. '+(reason||''));});
+  try{if(ac.status===ac.IDLE || ac.status===ac.UNCACHED){ac.update();}else if(ac.status===ac.CACHED){launch();}else if(ac.status===ac.UPDATEREADY){ac.swapCache();launch();}}catch(e){fail('تعذر تشغيل AppCache: '+e.message);}
+}
+function serviceWorker(){
+ if(!('serviceWorker' in navigator)||!('caches' in window)){appCacheFallback('Service Worker غير مدعوم');return;}
+ navigator.serviceWorker.addEventListener('message',function(ev){var d=ev.data||{};if(d.type==='AMINE_CACHE_PROGRESS')progress(d.done,'تحميل الكاش المحلي: '+d.detail);});
+ navigator.serviceWorker.register('./sw.js').then(function(reg){return navigator.serviceWorker.ready.then(function(){
+  var ctrl=navigator.serviceWorker.controller;
+  if(!ctrl){var done=false;var t=setTimeout(function(){if(!done)appCacheFallback('لم يصبح Service Worker متحكماً بالصفحة');},7000);navigator.serviceWorker.addEventListener('controllerchange',function(){if(done)return;done=true;clearTimeout(t);verify();});}else verify();
+ });}).catch(function(e){appCacheFallback('فشل Service Worker: '+e.message);});
+}
+function verify(){var ctrl=navigator.serviceWorker.controller;if(!ctrl){appCacheFallback('لا يوجد متحكم للكاش');return;}var ch=new MessageChannel(),t=setTimeout(function(){appCacheFallback('انتهت مهلة فحص الكاش');},10000);ch.port1.onmessage=function(ev){clearTimeout(t);var r=ev.data||{};if(r.ready)launch();else appCacheFallback('الكاش غير مكتمل: '+(r.count||0)+' من '+total);};ctrl.postMessage({type:'AMINE_CHECK_CACHE'},[ch.port2]);}
+// Prefer legacy AppCache on PlayStation browsers; they may not implement Service Workers.
+if(/PlayStation/i.test(navigator.userAgent||'') && window.applicationCache){appCacheFallback('');}else{serviceWorker();}
+})();
+</script>
+
+</body>
 </html>
