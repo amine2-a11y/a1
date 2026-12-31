@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AMINE PS4 — Zombie Gold</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="theme-color" content="#0b1728">\n<link rel="manifest" href="manifest.webmanifest">
+<title>AMINE PS4 — Offline Edition</title>
 
 <style>
 *,*::before,*::after{-webkit-box-sizing:border-box;box-sizing:border-box;margin:0;padding:0}
-html,body{height:100vh;width:100vw;overflow:hidden;background:#06080d;background:-webkit-radial-gradient(50% 25%,circle,#101829 0%,#06080d 75%,#020305 100%);background:radial-gradient(circle at 50% 25%,#101829 0%,#06080d 75%,#020305 100%);color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:12px 0;-webkit-font-smoothing:antialiased}
+html,body{height:100vh;width:100vw;overflow:hidden;background:#070b13 url("amine-bg.jpg") center center/cover no-repeat fixed;position:relative;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:12px 0;-webkit-font-smoothing:antialiased}
 .brand-logo{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;-webkit-flex-shrink:0;flex-shrink:0;margin-bottom:8px}
 .brand-logo img{width:150px;height:44px;object-fit:contain}
 #Header{text-align:center;margin-bottom:12px;padding:0 16px;-webkit-flex-shrink:0;flex-shrink:0}
@@ -61,6 +61,25 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
 @keyframes fadeUp{0%{opacity:0;-webkit-transform:translateY(10px);transform:translateY(10px)}100%{opacity:1;-webkit-transform:translateY(0);transform:translateY(0)}}
 @-webkit-keyframes pulse{0%,100%{opacity:1;-webkit-transform:scale(1);transform:scale(1)}50%{opacity:.45;-webkit-transform:scale(.85);transform:scale(.85)}}
 @keyframes pulse{0%,100%{opacity:1;-webkit-transform:scale(1);transform:scale(1)}50%{opacity:.45;-webkit-transform:scale(.85);transform:scale(.85)}}
+
+/* AMINE PS4 offline cinematic theme */
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,10,20,.42),rgba(4,8,16,.78)),radial-gradient(ellipse at 50% 65%,rgba(10,20,35,.12),rgba(3,7,14,.68));z-index:0;pointer-events:none}
+body>*{position:relative;z-index:1}
+#Header h1{letter-spacing:.16em;text-shadow:0 4px 28px rgba(0,0,0,.85),0 0 18px rgba(78,174,255,.35)}
+#card{height:330px;padding:18px 20px;border:1px solid rgba(180,215,255,.22)!important;border-radius:22px;background:rgba(8,15,27,.72)!important;box-shadow:0 18px 55px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#brand{color:#c4d4e8;border-bottom-color:rgba(180,215,255,.16)}
+.brand-dot{background:#45b9ff;box-shadow:0 0 14px #45b9ff}
+#hdr-fw{color:#7dcaff}
+#hdr-st{color:#a9d9ff}
+#bar{background:rgba(190,220,255,.14)}
+#bar i{background:#36b7ff!important;box-shadow:0 0 12px rgba(54,183,255,.7)!important}
+.spinner{border-color:rgba(90,180,255,.18)!important;border-top-color:#5bc4ff!important;border-right-color:#1689d5!important;box-shadow:0 0 24px rgba(48,165,255,.4)!important}
+#msgs{font-size:15px;letter-spacing:.03em;text-shadow:0 2px 12px #000}
+footer,#foot{background:rgba(6,13,24,.76);border-color:rgba(150,205,255,.22);color:#b7dcf5}
+#cache-status{font-size:11px;font-weight:700;letter-spacing:.08em;color:#d3eaff;margin:0 0 8px;padding:6px 12px;border:1px solid rgba(160,210,255,.28);border-radius:20px;background:rgba(4,12,22,.62)}
+#cache-status.ready{color:#7df0ba;border-color:rgba(80,220,160,.38)}
+#cache-status.offline{color:#ffd28a;border-color:rgba(255,190,90,.4)}
+@media(max-width:520px){#Header h1{font-size:29px}#card{width:94%;padding:15px 14px;height:310px}.brand-logo img{width:125px;height:38px}}
 </style>
 
 
@@ -70,7 +89,7 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
     <img src="logo_raw.png" alt="">
   </div>
 
-  <div id="Header">
+  <div id="cache-status" role="status">CACHE • CHECKING LOCAL FILES</div>\n  <div id="Header">
     <h1>AMINE PS4</h1>
   </div>
 
@@ -78,7 +97,7 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
     <div id="brand">
       <div class="brand-left">
         <span class="brand-dot"></span>
-        <span>ZOMBIE GOLD • OFFLINE LOCAL UI</span>
+        <span>AMINE PS4 • OFFLINE LOCAL</span>
       </div>
       <span id="hdr-fw">14.05</span>
     </div>
@@ -113,7 +132,7 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
     <div id="msgs">Just wait a second Until GoldHEN Loaded</div>
   </div>
 
-  <footer id="foot">AMINE PS4 • ZOMBIE GOLD</footer>
+  <footer id="foot">AMINE PS4 • OFFLINE EDITION</footer>
    <div id="out"></div>
 
  <script src="main.js"></script>
@@ -200,5 +219,27 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
 })();
 </script>
 
-</body>
+
+<script>
+(function(){
+  var el=document.getElementById("cache-status");
+  function show(t,c){if(el){el.textContent=t;el.className=c||"";}}
+  if(!("serviceWorker" in navigator)){show("CACHE • SERVICE WORKER NOT SUPPORTED","offline");return;}
+  if(location.protocol!=="https:" && location.hostname!=="localhost" && location.hostname!=="127.0.0.1"){
+    show("CACHE • OPEN THROUGH HTTPS OR LOCALHOST","offline");return;
+  }
+  navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(function(reg){
+    return navigator.serviceWorker.ready;
+  }).then(function(){
+    return caches.open("amine-ps4-static-v1").then(function(c){
+      return c.keys().then(function(keys){
+        show("CACHE • READY • "+keys.length+" LOCAL FILES","ready");
+      });
+    });
+  }).catch(function(e){show("CACHE • ERROR • "+(e&&e.message?e.message:"REGISTER FAILED"),"offline");});
+  window.addEventListener("online",function(){if(el)el.className="ready";});
+  window.addEventListener("offline",function(){show("CACHE • OFFLINE MODE","offline");});
+})();
+</script>
+\n</body>
 </html>
