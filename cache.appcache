@@ -1,0 +1,15 @@
+CACHE MANIFEST
+# AMINE PS4 offline package build 2027-01-01-2
+
+CACHE:
+./
+./index.html
+./main.js
+./rpc_worker.js
+./goldhen.bin
+./f.ttf
+./logo_raw.png
+./amine-bg.jpg
+
+NETWORK:
+*
