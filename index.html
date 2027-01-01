@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" manifest="cache.appcache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -64,6 +64,45 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
 </style>
 
 
+
+<script>
+/* Legacy Application Cache is used for the PS4's older WebKit browser. */
+(function () {
+  function show(s, color) {
+    var el = document.getElementById("cache-status");
+    if (!el) return;
+    el.textContent = "OFFLINE CACHE: " + s;
+    if (color) el.style.color = color;
+  }
+  var app = window.applicationCache;
+  if (!app) {
+    show("NOT SUPPORTED BY THIS BROWSER", "#ef4444");
+    return;
+  }
+  app.addEventListener("checking", function () { show("CHECKING FILE LIST", "#d4af37"); }, false);
+  app.addEventListener("downloading", function () { show("DOWNLOADING FILES", "#d4af37"); }, false);
+  app.addEventListener("progress", function (e) {
+    var total = e && e.total ? e.total : 0;
+    var loaded = e && e.loaded ? e.loaded : 0;
+    show(total ? ("SAVING " + loaded + "/" + total) : "SAVING FILES", "#d4af37");
+  }, false);
+  app.addEventListener("cached", function () { show("FILES SAVED - OFFLINE READY", "#10b981"); }, false);
+  app.addEventListener("noupdate", function () { show("UP TO DATE - OFFLINE READY", "#10b981"); }, false);
+  app.addEventListener("obsolete", function () { show("MANIFEST OBSOLETE", "#ef4444"); }, false);
+  app.addEventListener("error", function () { show("CACHE ERROR - CHECK MANIFEST / NETWORK", "#ef4444"); }, false);
+  app.addEventListener("updateready", function () {
+    try { app.swapCache(); show("UPDATED - REOPEN PAGE", "#10b981"); }
+    catch (e) { show("UPDATE READY - REOPEN PAGE", "#d4af37"); }
+  }, false);
+  try {
+    if (app.status === app.UPDATEREADY || app.status === app.IDLE) {
+      if (app.status === app.IDLE) show("CHECKING SAVED COPY", "#d4af37");
+    } else if (app.status === app.DOWNLOADING) show("DOWNLOADING FILES", "#d4af37");
+    else if (app.status === app.CACHED) show("FILES SAVED - OFFLINE READY", "#10b981");
+  } catch (e) {}
+})();
+</script>
+
 </head>
 <body>
   <div class="brand-logo">
@@ -113,7 +152,7 @@ footer,#foot{font-size:16px;font-weight:800;color:#7fd0a0;letter-spacing:.5px;ba
     <div id="msgs">Just wait a second Until GoldHEN Loaded</div>
   </div>
 
-  <footer id="foot">AMINE PS4 • ZOMBIE GOLD</footer>
+  <footer id="foot">AMINE PS4 • ZOMBIE GOLD <span id="cache-status" style="display:block;font-size:11px;margin-top:5px;color:#94a3b8">OFFLINE CACHE: CHECKING</span></footer>
    <div id="out"></div>
 
  <script src="main.js"></script>
