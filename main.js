@@ -797,30 +797,29 @@ function run(){
                   };
                   var PARK_N=36;
                   var parkSpecs=new Array(PARK_N);
-                  await Promise.all(Array.apply(null,{length:PARK_N}).map(function(_,piw){
-                    return (async function(){
-                      var ww=new Worker("rpc_worker.js"); keep.push(ww);
-                      var rc=makeRpc398(ww);
-                      await rc("ping");
-                      var lo=(0x50000000 + piw*0x20000)>>>0, hi=(0x60000000 + piw*0x20000)>>>0;
-                      var ma=await rc("init",lo,hi); keep.push(ma);
-                      if((ma[0]>>>0)!==lo || (ma[1]>>>0)!==hi){ plog("X1408S-PINITBAD","i="+piw); }
-                      parkSpecs[piw]={w:ww, rpc:rc, lo:lo, hi:hi, tag:"p"+piw};
-                    })();
-                  }));
+                  // Initialize workers one at a time to avoid a simultaneous allocation spike.
+                  for(var piw=0; piw<PARK_N; piw++){
+                    var ww=new Worker("rpc_worker.js"); keep.push(ww);
+                    var rc=makeRpc398(ww);
+                    await rc("ping");
+                    var lo=(0x50000000 + piw*0x20000)>>>0, hi=(0x60000000 + piw*0x20000)>>>0;
+                    var ma=await rc("init",lo,hi); keep.push(ma);
+                    if((ma[0]>>>0)!==lo || (ma[1]>>>0)!==hi){ plog("X1408S-PINITBAD","i="+piw); }
+                    parkSpecs[piw]={w:ww, rpc:rc, lo:lo, hi:hi, tag:"p"+piw};
+                  }
                   plog("X1408S-PSPAWN-DONE","n="+parkSpecs.length);
                   var md=await scanMarkersAll(parkSpecs);
                   var parkWorkers=[];
                   var __wireRes=new Array(parkSpecs.length);
-                  await Promise.all(parkSpecs.map(function(ps,piw2){
-                    if(!md[piw2]){ plog("X1408S-PMISS","i="+piw2); return Promise.resolve(); }
-                    return (async function(){
-                      try{
-                        var rg=await wireWorkerRig(ps.rpc, ps.lo, ps.hi, ps.tag, md[piw2]);
-                        __wireRes[piw2]={rig:rg, sLo:Number(rg.S&0xffffffffn), sHi:Number((rg.S>>32n)&0xffffffffn)};
-                      }catch(e){ plog("X1408S-PWIREERR","i="+piw2+" err="+String(e)); }
-                    })();
-                  }));
+                  // Wire rigs sequentially to reduce temporary allocations during the final stage.
+                  for(var piw2=0; piw2<parkSpecs.length; piw2++){
+                    var ps=parkSpecs[piw2];
+                    if(!md[piw2]){ plog("X1408S-PMISS","i="+piw2); continue; }
+                    try{
+                      var rg=await wireWorkerRig(ps.rpc, ps.lo, ps.hi, ps.tag, md[piw2]);
+                      __wireRes[piw2]={rig:rg, sLo:Number(rg.S&0xffffffffn), sHi:Number((rg.S>>32n)&0xffffffffn)};
+                    }catch(e){ plog("X1408S-PWIREERR","i="+piw2+" err="+String(e)); }
+                  }
                   for(var piw3=0; piw3<__wireRes.length; piw3++){ if(__wireRes[piw3]) parkWorkers.push(__wireRes[piw3]); }
                   plog("X1408S-PARKSREADY","n="+parkWorkers.length);
                   var s2Lo=Number(rig2.S&0xffffffffn), s2Hi=Number((rig2.S>>32n)&0xffffffffn);
